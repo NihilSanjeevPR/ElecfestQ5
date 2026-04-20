@@ -86,22 +86,6 @@ VIN < VREF → output LOW  (0)        VIN < VREF → output HIGH (1) ← FLIPPED
 
 ---
 
-### How inversion affects the thermometer code
-
-A standard Flash ADC produces a thermometer code that **fills from bottom up** as VIN increases:
-
-```
-Standard (non-inverted):       Ours (inverted):
-VIN low  → 000                 VIN low  → 111
-VIN mid  → 001                 VIN mid  → 011
-VIN high → 011                 VIN high → 001
-VIN max  → 111                 VIN max  → 000
-```
-
-Our code **empties from bottom down** — like mercury falling in a thermometer — because each comparator goes LOW (not HIGH) as VIN rises past its reference.
-
----
-
 ### How inversion affects the binary mapping
 
 Because of inverted logic, a naive reading would give:
@@ -111,7 +95,6 @@ Because of inverted logic, a naive reading would give:
 000 → binary 00?  NO! 000 corresponds to VIN in 3.75–5V range → should be 11
 ```
 
-So the thermometer-to-binary encoder must account for this inversion and map correctly:
 
 ```
 111 → 00   (lowest voltage range)
@@ -150,24 +133,24 @@ Compare with higher resolution ADCs:
 
 ## Output Characteristics
 
-### Raw comparator outputs (Thermometer code)
+### Raw comparator outputs
 
 As VIN increases, comparators go LOW one by one — starting from U1 (lowest reference) up to U3 (highest reference):
 
-| VIN Range | U1 (VREF=1.25V) | U2 (VREF=2.5V) | U3 (VREF=3.75V) | Thermometer Code |
+| VIN Range | U1 (VREF=1.25V) | U2 (VREF=2.5V) | U3 (VREF=3.75V) | code
 |-----------|-----------------|-----------------|-----------------|-----------------|
 | 0 – 1.25V | 1 | 1 | 1 | 111 |
 | 1.25 – 2.5V | 0 | 1 | 1 | 011 |
 | 2.5 – 3.75V | 0 | 0 | 1 | 001 |
 | 3.75 – 5V | 0 | 0 | 0 | 000 |
 
-> **Note:** This is an inverted thermometer code. Normally thermometer codes fill upward (000→001→011→111). Ours empties downward (111→011→001→000) because of the inverted comparator connections.
+> **Note:** This is an inverted code. Normally the code fills upward (000→001→011→111). Ours empties downward (111→011→001→000) because of the inverted comparator connections.
 
 ---
 
-## Mapping Thermometer Code to Binary
+## Mapping Code to Binary
 
-To convert the 3-bit thermometer output (C3, C2, C1) to 2-bit binary (B1, B0), we use a **priority encoder.**
+To convert the 3-bit output (C3, C2, C1) to 2-bit binary (B1, B0) :
 
 ### Corrected truth table (with inverted logic)
 
@@ -180,7 +163,7 @@ Since 111 corresponds to the lowest voltage range (0–1.25V), it must map to bi
 | 2.5 – 3.75V | 0 | 0 | 1 | 1  | 0  | 2 |
 | 3.75 – 5V | 0  | 0  | 0  | 1  | 1  | 3 |
 
-> **Key insight:** Even though the thermometer code is inverted, the final binary output correctly increases as VIN increases — this is correct ADC behavior.
+> **Key insight:** Even though the code is inverted, the final binary output correctly increases as VIN increases — this is correct ADC behavior.
 
 ---
 
